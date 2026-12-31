@@ -65,7 +65,7 @@ echo "sdk.dir=$ANDROID_HOME" > ~/…/apps/mobile/android/local.properties
 ```
 
 `sdkmanager` now wraps the new "Android CLI" and prints a deprecation notice; `--licenses` is a
-no-op, and licenses are accepted when packages are installed with `yes |`. Capacitor 8.5.2 needs
+no-op, and licenses are accepted when packages are installed with `yes |`. Capacitor 8.7.1 needs
 compileSdk/targetSdk 36 (Google Play requires API 36 for new apps and updates since 31 Aug 2026),
 minSdk 24, AGP 8.13.0, Gradle 8.14.3 and Java 21. Maven Central sometimes answers 429 (rate
 limiting) to shared egress; `npm run android:debug` retries.
@@ -108,9 +108,14 @@ WebView's IndexedDB vault, where the MatchBook lives), Firebase / Google service
 the Gradle files; F-Droid), `CapacitorHttp` / `CapacitorCookies` (off: they would bypass CORS and
 the CSP's `connect-src`).
 
-`npm audit` reports 3 moderate findings, all `uuid` < 11.1.1 (GHSA-w5hq-g745-h8pq) under the
-`xcode` package that `@capacitor/cli` uses to edit Xcode projects at build time. It is not shipped
-in the app, and the affected calls (v3/v5/v6 with a caller-supplied buffer) aren't used there.
+Capacitor was upgraded from 8.5.2 to 8.7.1 on 2026-12-31 (includes upstream security hardening).
+The `MainActivity` and `MainViewController` shims are unchanged and still apply on top of it.
+
+`npm audit` (2026-12-31) reports 5 findings, all in build-time tooling under `@capacitor/cli`
+(`cross-spawn` 7.0.6 via `@ionic/utils-subprocess`, `glob` and `minimatch` via `rimraf`, and
+`semver`). None of it is shipped in the app. The 8.7.1 CLI dropped the earlier `uuid` and `tar`
+findings (it moved to `xcode` 4 and `tar` 8). Not fixed with `npm audit fix`, which would pull
+transitive versions without the two-week age check.
 
 ## The bridge: `window.MatchFeedNative`
 
